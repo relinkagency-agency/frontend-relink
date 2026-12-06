@@ -1,7 +1,0 @@
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - workerd
-ignoredBuiltDependencies:
-  - '@prisma/client'
-  - better-sqlite3

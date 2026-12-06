@@ -29,8 +29,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    ".cloudflare/types"
+    "**/*.mts"
 , "scripts/create-appointment.js"  ],
   "exclude": ["node_modules"]
 }
