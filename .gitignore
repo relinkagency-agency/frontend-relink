@@ -48,3 +48,9 @@ video/*
 !video/*.js
 !video/*.ts
 public/_next-video
+/dist/
+.vinext/
+.cloudflare/
+
+# cloudflare local secrets
+.dev.vars*
