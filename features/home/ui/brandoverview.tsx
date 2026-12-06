@@ -9,7 +9,7 @@ import img from "../../../public/overview.jpg";
 import MobileOverview from "./brandoverview-mobile";
 import Link from "next/link";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
 interface OverviewProps {
   title?: React.ReactNode;

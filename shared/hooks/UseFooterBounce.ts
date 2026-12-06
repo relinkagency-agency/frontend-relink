@@ -6,7 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 
-gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin);
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin);
 
 type UseFooterBounceArgs = {
   footerRef: RefObject<HTMLElement | null>;

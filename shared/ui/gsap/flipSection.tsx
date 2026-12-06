@@ -5,7 +5,7 @@ import gsap from "gsap";
 import Flip from "gsap/Flip";
 import Image from "next/image";
 
-gsap.registerPlugin(Flip);
+if (typeof window !== "undefined") gsap.registerPlugin(Flip);
 
 const images = [
   { id: "one", src: "/relink-MK-1.jpg" },

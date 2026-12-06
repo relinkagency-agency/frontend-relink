@@ -9,7 +9,7 @@ import logo from "@/public/relink-Wordmark-2.png";
 import Image from "next/image";
 import { authClient } from "@/lib/auth-client";
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
 export default function MobileHeader() {
   const { data: session } = authClient.useSession();
