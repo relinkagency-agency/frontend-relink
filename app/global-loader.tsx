@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useState } from "react";
-import NextTopLoader from 'nextjs-toploader';
+import NextTopLoaderModule from 'nextjs-toploader';
 import "./nprogress-custom.css";
+
+// nextjs-toploader is CommonJS; some bundlers (vinext/Vite) hand back the
+// module object instead of the component, so unwrap `.default` when present.
+const NextTopLoader: typeof NextTopLoaderModule =
+    (NextTopLoaderModule as unknown as { default?: typeof NextTopLoaderModule }).default ??
+    NextTopLoaderModule;
 
 export function GlobalLoader() {
     return (
