@@ -6,7 +6,7 @@ export default function NewServicePage() {
     return (
         <div className="space-y-12 ">
             <div>
-                <h1 className="text-4xl font-[family-name:var(--font-relink-fine)] text-white tracking-tight">
+                <h1 className="font-relink-headline text-3xl font-light leading-none text-white md:text-4xl">
                     New Service
                 </h1>
                 <p className="text-white/40 font-[family-name:var(--font-relink-neue)] mt-2">

@@ -1,83 +1,68 @@
 /** @format */
 
 import Link from "next/link";
-import { Plus, Search, Edit, Settings } from "lucide-react";
 import { getServices } from "@/lib/actions/services";
 import { DeleteServiceButton } from "./delete-button";
+import {
+  Empty,
+  PageHead,
+  headRowCls,
+  labelCls,
+} from "@/features/admin/ui/page-parts";
+
+const cols = "grid-cols-[1fr_auto] md:grid-cols-[1fr_80px_80px]";
 
 export default async function AdminServicesPage() {
-    const result = await getServices();
-    const services = result.data || [];
+  const result = await getServices();
+  const services = result.data || [];
 
-    return (
-        <div className="space-y-12">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div>
-                    <h1 className="text-4xl font-[family-name:var(--font-relink-fine)] text-white tracking-tight">
-                        Services
-                    </h1>
-                    <p className="text-white/40 font-[family-name:var(--font-relink-neue)] mt-2">
-                        Define and manage the services you offer.
-                    </p>
-                </div>
+  return (
+    <div className="space-y-16">
+      <PageHead
+        title="Services"
+        intro="What Relink offers."
+        cta={{ href: "/admin/services/new", label: "New service" }}
+      />
 
+      {services.length === 0 ? (
+        <Empty>No services yet.</Empty>
+      ) : (
+        <div>
+          <div className={`${headRowCls} ${cols}`}>
+            <span>Service</span>
+            <span className="hidden md:block">Order</span>
+            <span className="hidden md:block">&nbsp;</span>
+          </div>
+          <ul>
+            {services.map((service: any) => (
+              <li
+                key={service.id}
+                className={`grid items-center gap-x-8 ${cols}`}
+              >
                 <Link
-                    href="/admin/services/new"
-                    className="flex items-center gap-2 px-6 py-3 bg-amber-50 text-[#0B0D13] rounded-none text-xs font-bold hover:bg-white transition-all duration-300 font-[family-name:var(--font-relink-neue)] uppercase tracking-widest shadow-xl"
+                  href={`/admin/services/${service.id}`}
+                  className="col-span-1 grid cursor-pointer items-center gap-x-8 py-6 md:col-span-2 md:grid-cols-[1fr_80px]"
                 >
-                    <Plus className="w-4 h-4" />
-                    Add New Service
+                  <span className="min-w-0">
+                    <span className="block truncate font-relink-neue text-sm text-white">
+                      {service.title}
+                    </span>
+                    <span className={`mt-1.5 block truncate ${labelCls}`}>
+                      {service.shortDescription || "—"}
+                    </span>
+                  </span>
+                  <span className="hidden font-relink-neue text-sm text-white/50 md:block">
+                    {service.order || 0}
+                  </span>
                 </Link>
-            </div>
-
-            <div className="rounded-none bg-white/[0.02] border border-white/5 overflow-hidden">
-                <table className="w-full text-left border-collapse">
-                    <thead>
-                        <tr className="border-b border-white/5 text-[10px] uppercase tracking-[0.2em] text-white/20 font-medium font-[family-name:var(--font-relink-neue)]">
-                            <th className="px-8 py-6">Service</th>
-                            <th className="px-8 py-6">Order</th>
-                            <th className="px-8 py-6 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/5">
-                        {services.map((service: any) => (
-                            <tr key={service.id} className="group hover:bg-white/[0.02] transition-colors">
-                                <td className="px-8 py-6">
-                                    <div>
-                                        <div className="text-sm font-semibold text-white/90 font-[family-name:var(--font-relink-neue)] tracking-tight">
-                                            {service.title}
-                                        </div>
-                                        <div className="text-[11px] text-white/40 mt-1 font-[family-name:var(--font-relink-neue)] line-clamp-1">
-                                            {service.shortDescription || 'No description provided'}
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-8 py-6 text-sm text-white/60 font-[family-name:var(--font-relink-neue)]">
-                                    {service.order || 0}
-                                </td>
-                                <td className="px-8 py-6 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <Link
-                                            href={`/admin/services/${service.id}`}
-                                            className="p-2.5 rounded-none bg-white/5 border border-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all font-[family-name:var(--font-relink-neue)]"
-                                        >
-                                            <Edit className="w-4 h-4" />
-                                        </Link>
-                                        <DeleteServiceButton id={service.id} />
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-                {services.length === 0 && (
-                    <div className="py-24 text-center">
-                        <p className="text-white/40 text-sm font-[family-name:var(--font-relink-neue)]">
-                            No services defined yet.
-                        </p>
-                    </div>
-                )}
-            </div>
+                <div className="flex justify-end">
+                  <DeleteServiceButton id={service.id} />
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-    );
+      )}
+    </div>
+  );
 }

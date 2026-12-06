@@ -1,19 +1,8 @@
-/**
- * @format
- * @type {import('next').NextConfig}
- */
-const nextConfig = {
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.cloudinary.com",
-      },
-      {
-        protocol: "https",
-        hostname: "**.cloudinary.com",
-      },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "**.cloudinary.com" }],
   },
 };
 

@@ -1,29 +1,39 @@
 /** @format */
 
+import { useId } from "react";
 import { cn } from "@/lib/utils";
+
+// Same field language as the login page: no box, a hairline underline that
+// turns cream on focus, tiny tracked labels.
+export const fieldCls =
+    "w-full bg-transparent border-0 border-b border-white/20 px-0 py-3 font-relink-neue text-base text-white placeholder:text-white/25 focus:outline-none focus:border-relink-amber transition-colors";
+
+export const fieldLabelCls =
+    "block font-relink-neue text-[10px] uppercase tracking-[0.2em] text-white/50";
+
+const errorCls = "border-red-400/60 focus:border-red-400";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
     error?: string;
 }
 
-export function AdminInput({ label, error, className, ...props }: InputProps) {
+export function AdminInput({ label, error, className, id, ...props }: InputProps) {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
-        <div className="space-y-2 w-full">
+        <div className="space-y-1 w-full">
             {label && (
-                <label className="block text-xs font-bold uppercase tracking-widest text-white/40 font-[family-name:var(--font-relink-neue)]">
+                <label htmlFor={inputId} className={fieldLabelCls}>
                     {label}
                 </label>
             )}
             <input
-                className={cn(
-                    "w-full px-5 py-4 rounded-none bg-white/5 border border-white/5 focus:border-amber-50/40 focus:ring-1 focus:ring-amber-50/40 text-white placeholder:text-white/20 outline-none transition-all font-[family-name:var(--font-relink-neue)] text-sm",
-                    error && "border-red-500/50 focus:border-red-500",
-                    className
-                )}
+                id={inputId}
+                className={cn(fieldCls, error && errorCls, className)}
                 {...props}
             />
-            {error && <p className="text-[10px] text-red-500 font-medium">{error}</p>}
+            {error && <p className="pt-1 font-relink-neue text-xs text-red-400">{error}</p>}
         </div>
     );
 }
@@ -33,23 +43,22 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
     error?: string;
 }
 
-export function AdminTextarea({ label, error, className, ...props }: TextareaProps) {
+export function AdminTextarea({ label, error, className, id, ...props }: TextareaProps) {
+    const autoId = useId();
+    const inputId = id ?? autoId;
     return (
-        <div className="space-y-2 w-full">
+        <div className="space-y-1 w-full">
             {label && (
-                <label className="block text-xs font-bold uppercase tracking-widest text-white/40 font-[family-name:var(--font-relink-neue)]">
+                <label htmlFor={inputId} className={fieldLabelCls}>
                     {label}
                 </label>
             )}
             <textarea
-                className={cn(
-                    "w-full px-5 py-4 rounded-none bg-white/5 border border-white/5 focus:border-amber-50/40 focus:ring-1 focus:ring-amber-50/40 text-white placeholder:text-white/20 outline-none transition-all font-[family-name:var(--font-relink-neue)] text-sm min-h-[120px] resize-none",
-                    error && "border-red-500/50 focus:border-red-500",
-                    className
-                )}
+                id={inputId}
+                className={cn(fieldCls, "min-h-[96px] resize-none leading-7", error && errorCls, className)}
                 {...props}
             />
-            {error && <p className="text-[10px] text-red-500 font-medium">{error}</p>}
+            {error && <p className="pt-1 font-relink-neue text-xs text-red-400">{error}</p>}
         </div>
     );
 }

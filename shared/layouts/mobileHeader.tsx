@@ -7,10 +7,12 @@ import { FaS, FaXTwitter } from "react-icons/fa6";
 import TransitionLink from "./transitionLink";
 import logo from "@/public/relink-Wordmark-2.png";
 import Image from "next/image";
+import { authClient } from "@/lib/auth-client";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function MobileHeader() {
+  const { data: session } = authClient.useSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [renderMenu, setRenderMenu] = useState(false);
@@ -152,6 +154,15 @@ export default function MobileHeader() {
                 >
                   News+Insights
                 </TransitionLink>
+                {session && (
+                  <TransitionLink
+                    href="/admin"
+                    className="leading-tight text-white/70"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Dashboard
+                  </TransitionLink>
+                )}
               </nav>
               <div className="flex flex-col gap-4">
                 <button onClick={() => setMenuOpen(false)} className="flex flex-col justify-center items-center bg-amber-50 w-39 mx-auto py-2.5 text-black cursor-pointer font-medium tracking-widest">

@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { AdminInput, AdminTextarea } from './form-controls';
+import { AdminInput, AdminTextarea, fieldCls, fieldLabelCls } from './form-controls';
 import { ImageUploadField } from '@/shared/ui/custom/image-upload-field';
 import { createArticle, updateArticle, getAuthors, getCategories } from '@/lib/actions/articles';
 import { saveMediaToDatabase } from '@/lib/actions/media';
@@ -292,11 +292,11 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
                         <h2 className="text-xl font-[family-name:var(--font-relink-fine)] text-white">Settings</h2>
 
                         <div className="space-y-2">
-                            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 font-[family-name:var(--font-relink-neue)]">
+                            <label className={fieldLabelCls}>
                                 Category
                             </label>
                             <select
-                                className="w-full px-5 py-4 rounded-none bg-[#0B0D13] border border-white/5 text-white/80 text-sm outline-none focus:border-amber-50/40 transition-all appearance-none font-[family-name:var(--font-relink-neue)]"
+                                className={`${fieldCls} [&>option]:bg-relink-bg`}
                                 value={formData.categoryId}
                                 onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                             >
@@ -315,11 +315,11 @@ export function ArticleForm({ initialData }: ArticleFormProps) {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="block text-xs font-bold uppercase tracking-widest text-white/40 font-[family-name:var(--font-relink-neue)]">
+                            <label className={fieldLabelCls}>
                                 Author
                             </label>
                             <select
-                                className="w-full px-5 py-4 rounded-none bg-[#0B0D13] border border-white/5 text-white/80 text-sm outline-none focus:border-amber-50/40 transition-all appearance-none font-[family-name:var(--font-relink-neue)]"
+                                className={`${fieldCls} [&>option]:bg-relink-bg`}
                                 value={formData.authorId}
                                 onChange={(e) => setFormData({ ...formData, authorId: e.target.value })}
                             >

@@ -1,193 +1,247 @@
 /** @format */
 
+import Link from "next/link";
 import { getProjects } from "@/lib/actions/projects";
 import { getServices } from "@/lib/actions/services";
 import { getArticles } from "@/lib/actions/articles";
-import {
-  Briefcase,
-  Settings,
-  FileText,
-  ArrowUpRight,
-  Plus,
-  ArrowRight
-} from "lucide-react";
-import Link from "next/link";
+import { getContacts } from "@/lib/actions/contacts";
+import { getFeedbacks } from "@/lib/actions/feedbacks";
+import { ProjectThumbnail } from "@/features/admin/ui/project-thumbnail";
+
+const label =
+  "font-relink-neue text-[10px] uppercase tracking-[0.2em] text-white/40";
+
+const fmt = (d: Date | string) =>
+  new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+
+function SectionHead({
+  title,
+  href,
+  cta,
+}: {
+  title: string;
+  href?: string;
+  cta?: string;
+}) {
+  return (
+    <div className="flex items-baseline justify-between border-b border-white/[0.04] pb-4">
+      <h2 className="font-relink-headline text-2xl font-light">{title}</h2>
+      {href && cta && (
+        <Link
+          href={href}
+          className={`${label} transition-colors duration-300 hover:text-relink-amber`}
+        >
+          {cta}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="py-10 font-relink-neue text-sm text-white/30">{children}</p>
+  );
+}
 
 export default async function AdminDashboard() {
-  const [projectsResult, servicesResult, articlesResult] = await Promise.all([
-    getProjects(),
-    getServices(),
-    getArticles()
-  ]);
+  const [projectsRes, servicesRes, articlesRes, contactsRes, feedbacksRes] =
+    await Promise.all([
+      getProjects(),
+      getServices(),
+      getArticles(),
+      getContacts(),
+      getFeedbacks(),
+    ]);
+
+  const projects = projectsRes.data ?? [];
+  const services = servicesRes.data ?? [];
+  const articles = articlesRes.data ?? [];
+  const contacts = contactsRes.data ?? [];
+  const feedbacks = feedbacksRes.data ?? [];
+
+  const newContacts = contacts.filter((c) => c.status === "new");
+  const drafts = articles.filter((a) => a.postStatus === "draft");
+  const pendingFeedback = feedbacks.filter((f) => f.status === "pending");
+
+  const today = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+
+  const stats = [
+    {
+      name: "Enquiries",
+      href: "/admin/contacts",
+      value: contacts.length,
+      note: newContacts.length ? `${newContacts.length} new` : "All read",
+      alert: newContacts.length > 0,
+    },
+    {
+      name: "Projects",
+      href: "/admin/projects",
+      value: projects.length,
+      note: `${projects.filter((p) => p.isFeatured).length} featured`,
+    },
+    {
+      name: "Articles",
+      href: "/admin/articles",
+      value: articles.length,
+      note: drafts.length ? `${drafts.length} draft` : "All published",
+    },
+    {
+      name: "Services",
+      href: "/admin/services",
+      value: services.length,
+      note: "Offered",
+    },
+    {
+      name: "Feedback",
+      href: "/admin/feedbacks",
+      value: feedbacks.length,
+      note: pendingFeedback.length
+        ? `${pendingFeedback.length} pending`
+        : "Nothing pending",
+      alert: pendingFeedback.length > 0,
+    },
+  ];
 
   return (
-    <div className="space-y-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="space-y-20">
+      {/* Header */}
+      <header className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-4xl font-[family-name:var(--font-relink-fine)] text-white tracking-tight">
-Admin          </h1>
-          <p className="text-white/40 font-[family-name:var(--font-relink-neue)] mt-2 italic">
-            Welcome back. 
-          </p>
+          <p className={label}>{today}</p>
+          <h1 className="mt-4 font-relink-headline text-3xl font-light leading-none md:text-4xl">
+            Overview
+          </h1>
         </div>
+        <Link
+          href="/admin/projects/new"
+          className="inline-flex w-fit items-center bg-relink-amber px-6 py-3.5 font-relink-neue text-xs font-bold uppercase tracking-[0.2em] text-relink-bg transition-colors hover:bg-white"
+        >
+          New project
+        </Link>
+      </header>
 
-        <div className="flex items-center gap-3">
+      {/* Stat strip */}
+      <section
+        aria-label="Totals"
+        className="grid grid-cols-2 gap-y-4 md:grid-cols-5"
+      >
+        {stats.map((s, i) => (
           <Link
-            href="/admin/projects/new"
-            className="flex items-center gap-2 px-6 py-3 bg-amber-50 text-[#0B0D13] rounded-none text-xs font-bold hover:bg-white transition-all duration-300 font-[family-name:var(--font-relink-neue)] uppercase tracking-widest shadow-xl"
+            key={s.name}
+            href={s.href}
+            className={`group py-6 transition-colors md:pr-6 ${i > 0 ? "md:pl-0" : ""}`}
           >
-            <Plus className="w-4 h-4" />
-            Add Project
+            <p className={label}>{s.name}</p>
+            <p className="mt-4 font-relink-headline text-4xl font-light leading-none transition-colors group-hover:text-relink-amber">
+              {s.value}
+            </p>
+            <p
+              className={`mt-4 font-relink-neue text-xs ${
+                s.alert ? "text-relink-amber" : "text-white/35"
+              }`}
+            >
+              {s.alert && (
+                <span
+                  aria-hidden
+                  className="mr-2 inline-block size-1.5 rounded-full bg-relink-amber align-middle"
+                />
+              )}
+              {s.note}
+            </p>
           </Link>
-        </div>
-      </div>
+        ))}
+      </section>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Link
-          href="/admin/projects"
-          className="group p-8 rounded-none bg-white/[0.02] border border-white/5 hover:border-amber-50/20 transition-all duration-500 relative"
-        >
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-8">
-              <div className="p-3 rounded-none bg-white/5 border border-white/10 group-hover:border-amber-50/20 transition-colors">
-                <Briefcase className="w-5 h-5 text-amber-50/60" />
-              </div>
-              <ArrowUpRight className="w-5 h-5 text-white/10 group-hover:text-amber-50 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
-            <div className="space-y-1">
-              <div className="text-4xl font-bold text-white font-[family-name:var(--font-relink-fine)] tracking-tight">
-                {projectsResult.data?.length || 0}
-              </div>
-              <div className="text-[10px] font-bold text-white/40 font-[family-name:var(--font-relink-neue)] uppercase tracking-[0.3em]">
-                Projects
-              </div>
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          href="/admin/services"
-          className="group p-8 rounded-none bg-white/[0.02] border border-white/5 hover:border-amber-50/20 transition-all duration-500 relative"
-        >
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-8">
-              <div className="p-3 rounded-none bg-white/5 border border-white/10 group-hover:border-amber-50/20 transition-colors">
-                <Settings className="w-5 h-5 text-amber-50/60" />
-              </div>
-              <ArrowUpRight className="w-5 h-5 text-white/10 group-hover:text-amber-50 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
-            <div className="space-y-1">
-              <div className="text-4xl font-bold text-white font-[family-name:var(--font-relink-fine)] tracking-tight">
-                {servicesResult.data?.length || 0}
-              </div>
-              <div className="text-[10px] font-bold text-white/40 font-[family-name:var(--font-relink-neue)] uppercase tracking-[0.3em]">
-                Services
-              </div>
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          href="/admin/articles"
-          className="group p-8 rounded-none bg-white/[0.02] border border-white/5 hover:border-amber-50/20 transition-all duration-500 relative"
-        >
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-8">
-              <div className="p-3 rounded-none bg-white/5 border border-white/10 group-hover:border-amber-50/20 transition-colors">
-                <FileText className="w-5 h-5 text-amber-50/60" />
-              </div>
-              <ArrowUpRight className="w-5 h-5 text-white/10 group-hover:text-amber-50 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </div>
-            <div className="space-y-1">
-              <div className="text-4xl font-bold text-white font-[family-name:var(--font-relink-fine)] tracking-tight">
-                {articlesResult.data?.length || 0}
-              </div>
-              <div className="text-[10px] font-bold text-white/40 font-[family-name:var(--font-relink-neue)] uppercase tracking-[0.3em]">
-                Articles
-              </div>
-            </div>
-          </div>
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <section className="p-8 rounded-none bg-white/[0.01] border border-white/5 space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-[family-name:var(--font-relink-fine)] text-white italic tracking-wide">
-              Recent Works
-            </h2>
-            <Link href="/admin/projects" className="text-[10px] text-amber-50/60 hover:text-amber-50 font-bold uppercase tracking-widest font-[family-name:var(--font-relink-neue)] transition-colors">
-              Explores All
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {projectsResult.data?.slice(0, 4).map((project: any) => (
-              <div
-                key={project.id}
-                className="flex items-center justify-between p-5 rounded-none bg-white/5 border border-white/5 hover:border-white/10 transition-all group"
-              >
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-none bg-white/5 overflow-hidden flex items-center justify-center text-white/20 group-hover:text-white/40 transition-colors capitalize font-bold">
-                    {project.title.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white/90 font-[family-name:var(--font-relink-neue)] uppercase tracking-wider">
-                      {project.title}
-                    </h3>
-                    <p className="text-[10px] text-white/40 uppercase font-medium mt-1">
-                      {project.year || "2024"} — {project.clientName || 'Agency'}
-                    </p>
-                  </div>
-                </div>
-                <Link href={`/admin/projects/${project.id}`} className="p-2 rounded-full hover:bg-white/10 text-white/20 hover:text-white transition-all">
-                  <ArrowRight className="w-4 h-4" />
+      {/* Inbox */}
+      <section>
+        <SectionHead title="Latest enquiries" />
+        {contacts.length === 0 ? (
+          <Empty>No enquiries yet.</Empty>
+        ) : (
+          <ul>
+            {contacts.slice(0, 5).map((c) => (
+              <li key={c.id}>
+                <Link
+                  href="/admin/contacts"
+                  className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 md:grid-cols-[220px_1fr_auto]"
+                >
+                  <span className="flex items-center gap-3 font-relink-neue text-sm text-white transition-colors duration-300 group-hover:text-relink-amber">
+                    {c.status === "new" && (
+                      <span
+                        aria-label="New"
+                        className="size-1.5 shrink-0 rounded-full bg-relink-amber"
+                      />
+                    )}
+                    {c.name}
+                  </span>
+                  <span className="order-3 col-span-2 truncate font-relink-neue text-sm text-white/40 md:order-none md:col-span-1">
+                    {c.services || c.message || c.email}
+                  </span>
+                  <span className={label}>{fmt(c.createdAt)}</span>
                 </Link>
-              </div>
+              </li>
             ))}
-            {(!projectsResult.data || projectsResult.data.length === 0) && (
-              <div className="py-12 text-center text-white/20 text-sm font-[family-name:var(--font-relink-neue)] italic">
-                No projects yet. Start by creating one.
-              </div>
-            )}
-          </div>
-        </section>
+          </ul>
+        )}
+      </section>
 
-        <section className="p-8 rounded-none bg-white/[0.01] border border-white/5 space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-[family-name:var(--font-relink-fine)] text-white italic tracking-wide">
-              Latest News
-            </h2>
-            <Link href="/admin/articles" className="text-[10px] text-amber-50/60 hover:text-amber-50 font-bold uppercase tracking-widest font-[family-name:var(--font-relink-neue)] transition-colors">
-              View All
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {articlesResult.data?.slice(0, 4).map((article: any) => (
-              <div
-                key={article.id}
-                className="p-5 rounded-none bg-white/5 border border-white/5 hover:border-white/10 transition-all"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-[10px] px-2 py-0.5 rounded-none border border-current font-bold uppercase tracking-widest ${article.postStatus === 'published' ? 'text-emerald-500' : 'text-amber-500'}`}>
-                    {article.postStatus}
-                  </span>
-                  <span className="text-[10px] text-white/20 uppercase font-medium">
-                    {new Date(article.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-                <h3 className="text-sm font-medium text-white/90 font-[family-name:var(--font-relink-neue)] transition-colors line-clamp-1">
-                  {article.title}
-                </h3>
-              </div>
-            ))}
-            {(!articlesResult.data || articlesResult.data.length === 0) && (
-              <div className="py-12 text-center text-white/20 text-sm font-[family-name:var(--font-relink-neue)] italic">
-                No articles yet.
-              </div>
-            )}
-          </div>
+      <div>
+        {/* Projects */}
+        <section>
+          <SectionHead
+            title="Recent work"
+            href="/admin/projects"
+            cta="All projects"
+          />
+          {projects.length === 0 ? (
+            <Empty>No projects yet.</Empty>
+          ) : (
+            <ul>
+              {projects.slice(0, 5).map((p) => (
+                <li key={p.id}>
+                  <Link
+                    href={`/admin/projects/${p.id}`}
+                    className="group flex items-center gap-5 py-4"
+                  >
+                    <div className="opacity-60 transition-opacity duration-300 group-hover:opacity-100">
+                      <ProjectThumbnail
+                        publicId={p.thumbnail?.publicId}
+                        title={p.title}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-relink-neue text-sm text-white transition-colors duration-300 group-hover:text-relink-amber">
+                        {p.title}
+                      </p>
+                      <p className={`${label} mt-1.5 truncate`}>
+                        {[p.clientName, p.year].filter(Boolean).join(" · ") ||
+                          "—"}
+                      </p>
+                    </div>
+                    <svg
+                      aria-hidden
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={1}
+                      stroke="currentColor"
+                      className="size-6 shrink-0 text-white/20 transition-colors duration-300 group-hover:text-relink-amber"
+                    >
+                      <path
+                        strokeLinecap="square"
+                        d="M3 12h18m0 0-6-6m6 6-6 6"
+                      />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </div>

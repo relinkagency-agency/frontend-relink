@@ -4,8 +4,10 @@ import MobileHeader from "./mobileHeader";
 import Image from "next/image";
 import TransitionLink from "./transitionLink";
 import logo from "@/public/relink-Wordmark-2.png";
+import { authClient } from "@/lib/auth-client";
 
 export default function Header() {
+  const { data: session } = authClient.useSession();
   const lastY = useRef(0);
   const [isHeaderBgBlack, setIsHeaderBgBlack] = useState(false);
   const [hideNav, setHideNav] = useState(false);
@@ -76,6 +78,9 @@ export default function Header() {
               <TransitionLink href="/projects">PROJECTS+DELIVERY</TransitionLink>
               <TransitionLink href="/about-culture">ABOUT+CULTURE</TransitionLink>
               <TransitionLink href="/news-insight">NEWS+INSIGHT</TransitionLink>
+              {session && (
+                <TransitionLink href="/admin">DASHBOARD</TransitionLink>
+              )}
             </div>
 
             <button className="bg-amber-50 px-4 py-2 text-gray-900 cursor-pointer font-medium tracking-widest">

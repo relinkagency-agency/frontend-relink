@@ -1,13 +1,13 @@
 /** @format */
 'use client';
 
-import { Trash2, Edit, ExternalLink, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteProject } from "@/lib/actions/projects";
 import { ConfirmDialog } from "@/shared/ui/custom/confirm-dialog";
 import { toast } from "sonner";
+import { actionCls, dangerCls } from "@/features/admin/ui/page-parts";
 
 interface ProjectActionsProps {
     id: number;
@@ -39,7 +39,7 @@ export function ProjectActions({ id, liveUrl }: ProjectActionsProps) {
     };
 
     return (
-        <div className="flex items-center justify-end gap-2 text-right">
+        <div className="flex items-center justify-end gap-6 text-right">
             <ConfirmDialog
                 isOpen={showConfirm}
                 onOpenChange={setShowConfirm}
@@ -49,33 +49,27 @@ export function ProjectActions({ id, liveUrl }: ProjectActionsProps) {
                 isLoading={isDeleting}
                 confirmText="Delete Project"
             />
-            <Link
-                href={`/admin/projects/${id}`}
-                className="p-2.5 rounded-none bg-white/5 border border-white/5 text-white/40 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all"
-            >
-                <Edit className="w-4 h-4" />
+            <Link href={`/admin/projects/${id}`} className={actionCls}>
+                Edit
             </Link>
-            <button
-                onClick={() => setShowConfirm(true)}
-                disabled={isDeleting}
-                className="p-2.5 rounded-none bg-red-500/5 border border-red-500/10 text-red-500/40 hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/20 transition-all disabled:opacity-50"
-            >
-                {isDeleting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                    <Trash2 className="w-4 h-4" />
-                )}
-            </button>
             {liveUrl && (
                 <a
                     href={liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2.5 rounded-none bg-white/5 border border-white/5 text-white/40 hover:text-white hover:bg-white/10 transition-all"
+                    className={actionCls}
                 >
-                    <ExternalLink className="w-4 h-4" />
+                    Live ↗
                 </a>
             )}
+            <button
+                type="button"
+                onClick={() => setShowConfirm(true)}
+                disabled={isDeleting}
+                className={dangerCls}
+            >
+                {isDeleting ? "Deleting" : "Delete"}
+            </button>
         </div>
     );
 }
